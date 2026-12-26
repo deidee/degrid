@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deGrid — Subgrid experiment</title>
+<style>
+:root { color-scheme: light dark; --paper:#f8f8f3; --ink:#151915; --rule:#151915; --quiet:#60685f; --jade:rgb(24 201 104 / 50%); --surface:#fff; --hair:rgb(100 110 100 / 24%); }
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#171b18;--ink:#f2f5ee;--rule:#edf0e9;--quiet:#adb8ad;--surface:#202621;--hair:rgb(210 235 215 / 22%)}}
+:root[data-theme=dark]{--paper:#171b18;--ink:#f2f5ee;--rule:#edf0e9;--quiet:#adb8ad;--surface:#202621;--hair:rgb(210 235 215 / 22%)}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
+main{max-width:1600px;margin:auto;padding:24px clamp(16px,3vw,48px) 72px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:24px}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(34px,5vw,68px);font-weight:500;line-height:1.04;letter-spacing:-.055em} h2{font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.03em} h3{font-size:16px}
+.intro{max-width:70ch;margin:12px 0;color:var(--quiet)} small,.quiet{color:var(--quiet)}
+button,select,input{font:inherit;color:inherit} button,select{background:var(--surface);border:2px solid var(--rule);border-radius:0;padding:6px 12px;min-height:36px}
+button{cursor:pointer;transition:background .18s ease,color .18s ease} button:hover,button[aria-pressed=true]{background:var(--jade)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--rule);outline-offset:3px}
+.controls{border-top:3px solid var(--rule);border-bottom:1px solid var(--hair);padding:16px 0 20px;display:grid;grid-template-columns: minmax(190px,1fr) minmax(240px,1.65fr);gap:16px 36px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px} select{width:100%}
+.widthrow{display:flex;align-items:center;gap:12px}.widthrow input[type=range]{width:100%;accent-color:#249251}.widthrow input[type=number]{background:var(--surface);border:2px solid var(--rule);padding:4px;width:86px}
+.presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.presets button{font:13px/1.2 Arial,sans-serif;min-height:30px;padding:4px 8px}
+.options{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.options label{display:inline-flex;align-items:center;gap:6px}.options input{accent-color:#249251}
+.result{display:flex;justify-content:space-between;gap:12px;align-items:start;padding:24px 0 16px}.status{border:2px solid var(--rule);padding:8px 12px;box-shadow:1px 2px 2px #0003;background:var(--surface);max-width:45%;font-size:14px}.status.pass{background:var(--jade)}.status strong{display:block}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.panels.stacked{grid-template-columns:1fr}
+.panel{min-width:0}.panelhead{display:flex;justify-content:space-between;align-items:center;padding:0 0 8px;gap:12px}.panelhead span{font-size:12px;color:var(--quiet)}
+.stage{background:var(--surface);border:3px solid var(--rule);box-shadow:1px 2px 2px #0003;position:relative;overflow:hidden;min-height:140px}
+iframe{display:block;border:0;transform-origin:top left;position:absolute;top:0;left:0;background:var(--paper)}
+details{margin-top:24px;border-top:1px solid var(--hair);padding-top:12px}summary{cursor:pointer;font-weight:bold}pre{white-space:pre;overflow:auto;background:var(--surface);border-left:3px solid var(--rule);padding:12px;font:13px/1.5 Consolas,monospace}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font:13px/1.5 Arial,sans-serif;margin:12px 0}th,td{text-align:start;padding:6px 8px;border-bottom:1px solid var(--hair);white-space:nowrap}th{border-bottom:2px solid var(--rule)}td.num{font-variant-numeric:tabular-nums;text-align:end}tr.diff td:first-child{font-weight:bold}tr.diff{background:rgb(100 110 100 / 9%)}
+.sweep{margin-top:36px;padding:24px 0;border-top:3px solid var(--rule)}.sweephead{display:flex;justify-content:space-between;gap:16px;align-items:center}.sweep td button{border:0;padding:3px 6px;min-height:24px;font:12px/1.2 monospace}.sweep td button.same{background:var(--jade)}.sweep td button.changed{border-bottom:2px solid var(--rule)}
+code{font: .9em Consolas,monospace}footer{margin-top:36px;border-top:1px solid var(--hair);padding-top:12px;font-size:13px;color:var(--quiet)}
+@media(max-width:720px){.controls,.panels{grid-template-columns:1fr}.options{gap:10px}.result{flex-direction:column}.status{max-width:none}.sweephead{align-items:flex-start;flex-direction:column}header{gap:12px}header select{width:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>deGrid / subgrid</h1><p class="intro">Can a 12-track layout preserve the existing deFlex classes? Identical markup in two real, resizable viewports. Geometry is measured, not inferred.</p></div>
+<div><label for="theme" class="quiet" style="font-size:13px">Appearance</label><select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+</header>
+<section class="controls" aria-label="Experiment controls">
+<div class="field"><label for="case">Composition</label><select id="case"></select><p class="quiet" id="description" style="font-size:13px;margin-top:8px"></p></div>
+<div class="field"><label for="viewport">Viewport width — actual iframe CSS pixels</label><div class="widthrow"><input id="viewport" type="range" min="240" max="1920" value="960" step="1"><input aria-label="Width in CSS pixels" id="width" type="number" min="240" max="1920" value="960"></div><div class="presets" id="presets"></div></div>
+<div class="options">
+<label><input type="checkbox" id="rulers" checked> Grid guides</label>
+<label><input type="checkbox" id="stack"> Stack previews</label>
+<label><input type="checkbox" id="guard"> Reference fallback for detected unsupported cases</label>
+</div>
+</section>
+<div class="result"><div><h2 id="case-title"></h2><p class="quiet" id="context"></p></div><div class="status" id="status" role="status" aria-live="polite">Initialising…</div></div>
+<div class="panels" id="panels">
+<section class="panel"><div class="panelhead"><h3>deFlex — reference</h3><span id="scale-a"></span></div><div class="stage" id="stage-a"><iframe title="deFlex reference layout" id="frame-a" scrolling="no"></iframe></div></section>
+<section class="panel"><div class="panelhead"><h3 id="grid-heading">deGrid — pure CSS subgrid</h3><span id="scale-b"></span></div><div class="stage" id="stage-b"><iframe title="deGrid candidate layout" id="frame-b" scrolling="no"></iframe></div></section>
+</div>
+<details open><summary>Geometry comparison</summary><p class="quiet" id="diagnostic" style="margin-top:8px"></p><div class="tablewrap"><table><thead><tr><th>Element / class</th><th>Flex (x, y, w, h)</th><th>Grid (x, y, w, h)</th><th>Max Δ</th></tr></thead><tbody id="metrics"></tbody></table></div><small>Coordinates are CSS pixels, relative to each test case. Tolerance: 0.5 px. Rows, columns and multicolumn containers are measured, not just visible colour fields.</small></details>
+<details><summary>Identical HTML for this case</summary><pre id="markup"></pre></details>
+<details><summary>Candidate CSS and fraction mapping</summary><p class="quiet">The 12-track engine and its responsive class mappings are CSS-only. JavaScript generates the test stylesheet, drives the viewports, measures results, and optionally selects the original Flexbox reference as a diagnostic fallback. It does not repair the pure Grid layout.</p><pre id="candidate"></pre></details>
+<section class="sweep"><div class="sweephead"><div><h2>Breakpoint sweep</h2><p class="quiet">All cases, at each breakpoint and immediately before it. Pure Grid, regardless of the fallback setting.</p></div><button id="sweep">Run comparison</button></div><p id="sweep-status" role="status" class="quiet" style="margin-top:12px">Tests not run.</p><div class="tablewrap"><table id="sweep-table" hidden></table></div><small>Click any result to inspect that case and viewport. A green result means geometry matched within the tolerance, not that every possible template is compatible.</small></section>
+<footer>Experimental, not a production replacement. deFlex reference reconstructed from the default Sass on <a href="https://github.com/deidee/deflex/tree/main/scss" style="color:inherit">GitHub</a>. Uses its original 24px gutters, container widths and reduced fractions 1–16. Visual labels and outlines are instrumentation, not component CSS. Colours use a deterministic sampling of the deJade RGB ranges. No network dependencies.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const breaks=[['',0],['s',300],['m',600],['l',900],['xl',1200],['xxl',1500],['3xl',1800]];
+const widths=[240,299,300,599,600,899,900,1199,1200,1499,1500,1799,1800,1920];
+const tol=.5;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fractions=[];
+for(let d=1;d<=16;d++)for(let n=1;n<=d;n++)if(gcd(n,d)===1)fractions.push([n,d]);
+const selector='.row > :where([class|="col"],[class*=" col-"],.col)';
+const baseCSS=`
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:16px;color-scheme:light;overflow:hidden}
+body{margin:0;color:#151915;background:#f8f8f3;font:16px/1.5 Arial,Helvetica,sans-serif}
+body.dark{color:#eef2ec;background:#171b18;color-scheme:dark}
+[hidden]{display:none!important}
+.case{padding-block:24px;display:flow-root}
+.container{margin-inline:auto;padding-inline:12px;width:100%}
+@media(min-width:600px){.container{max-width:576px}}
+@media(min-width:900px){.container{max-width:864px}}
+@media(min-width:1200px){.container{max-width:1176px}}
+.row{margin-inline:-12px}
+.row.gutterless{margin-inline:0}
+[class|="col"],[class*=" col-"],.col{list-style:none;margin-left:0;margin-right:0;min-height:1px;padding-inline:12px;position:relative;width:100%}
+.gutterless [class|="col"],.gutterless [class*=" col-"],.gutterless .col{padding-inline:0}
+[class|="cols"],[class*=" cols-"]{gap:24px}
+.gutterless [class|="cols"],.gutterless [class*=" cols-"]{gap:0}
+.cols{columns:auto}
+.tile{border:2px solid currentColor;box-shadow:.65px 1px 1.15px rgb(0 0 0 / 29%);padding:8px;min-height:72px;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere;line-height:1.25}
+.tile strong{font-size:18px;font-weight:500}.tile code,.tag{font:12px/1.4 Consolas,monospace;overflow-wrap:anywhere}
+.tile.tall{min-height:120px}.tile.short{min-height:48px}
+.tag{min-height:24px;display:block;padding:4px 0;color:inherit}
+.ruler{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));height:24px;margin:0 -12px 12px;color:inherit}
+.ruler span{border-inline-start:1px solid currentColor;opacity:.5;text-align:center;font:12px/24px monospace}
+.ruler span:last-child{border-inline-end:1px solid currentColor}
+.ruler:has(+ .root-row.gutterless){margin-inline:0}
+.no-rulers .ruler{visibility:hidden}
+body:not(.no-rulers) .root-row{background-image:repeating-linear-gradient(to right,rgba(100,110,100,.32) 0 1px,transparent 1px calc(100% / 12))}
+body:not(.no-rulers) .row:not(.root-row){outline:1px dashed currentColor;outline-offset:-1px}
+.cols, [class|="cols"], [class*=" cols-"]{overflow-wrap:anywhere}
+.prose{font-size:14px;line-height:24px;margin:0}
+`;
+const flexCore=`.row{display:flex;flex-wrap:wrap}.col{flex:1 0 0%}`;
+const gridCore=`/* Candidate: fixed fractions aligned to 12 underlying tracks.
+   Retain the old padding and negative-margin gutters rather than adding gap. */
+.row {
+  --tracks: var(--span, 12);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: row;
+}
+${selector} {
+  --fraction: 1;
+  --shift: 0;
+  --span: calc(var(--tracks) * var(--fraction));
+  --offset-span: calc(var(--tracks) * var(--shift));
+  grid-column: span calc(var(--span) + var(--offset-span));
+  margin-left: calc(100% * var(--shift) / (var(--fraction) + var(--shift)));
+  width: auto;
+  min-width: 0;
+}
+/* Only a column hosting a nested row becomes a grid container. */
+${selector}:has(> .row) {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+${selector}:has(> .row) > * { grid-column: 1 / -1; }
+${selector}:has(> .row) > .row { grid-template-columns: subgrid; }
+/* With no explicit tracks to distribute, an automatic .col is conservatively
+   mapped to a full row, NOT claimed to be equivalent to Flexbox. */
+`;
+function rules(kind) {
+  let out='';
+  for(const [bp,min] of breaks){
+    const inf=bp?'-'+bp:'';
+    let block=kind==='flex'?'.col'+inf+'{flex:1 0 0%}':'.col'+inf+'{--fraction:1}';
+    for(const [n,d] of fractions){
+      const p=100*n/d;
+      if(kind==='flex'){
+        block+='.col'+inf+'-'+n+'o'+d+'{flex:0 0 '+p+'%;max-width:'+p+'%}';
+        if(n!==d)block+='.offset'+inf+'-'+n+'o'+d+'{margin-left:'+p+'%}';
+      }else{
+        block+='.col'+inf+'-'+n+'o'+d+'{--fraction:calc('+n+' / '+d+')}';
+        if(n!==d)block+='.offset'+inf+'-'+n+'o'+d+'{--shift:calc('+n+' / '+d+')}';
+      }
+    }
+    for(let d=1;d<=16;d++)block+='.cols'+inf+'-'+d+'{columns:'+d+'}';
+    out+=min?'@media(min-width:'+min+'px){'+block+'}':block;
+  }
+  return out;
+}
+const css={flex:flexCore+rules('flex'),grid:gridCore+rules('grid')};
+let colorIndex=0;
+function jade(){let i=++colorIndex;return 'rgb('+Math.round(((i*73)%127))+' '+(128+(i*53)%128)+' '+((i*97)%192)+' / 50%)'}
+function cell(cls,text,extra=''){return '<div class="'+cls+'"><div class="tile '+extra+'" style="background-color:'+jade()+'"><strong>'+text+'</strong><code>'+cls+'</code></div></div>'}
+function row(inner,extra=''){return '<div class="row'+(extra?' '+extra:'')+'">'+inner+'</div>'}
+function nested(cls,label,inner,extra=''){return '<div class="'+cls+'"><span class="tag">'+label+' · '+cls+'</span>'+row(inner,extra)+'</div>'}
+const cases=[
+ {name:'Ten-track parent',desc:'5/6 of twelve contains a fifth (two tracks) and four fifths (eight tracks).',html:row(nested('col-5o6','10 tracks',cell('col-1o5','2 tracks')+cell('col-4o5','8 tracks'))+cell('col-1o6','2 tracks'),'root-row')},
+ {name:'Three levels of nesting',desc:'12 → 8 → 6 → 2 tracks, with each level inheriting the same underlying alignment.',html:row(nested('col-2o3','8 tracks',nested('col-3o4','6 tracks',cell('col-1o3','2 tracks')+cell('col-2o3','4 tracks'))+cell('col-1o4','2 tracks'))+cell('col-1o3','4 tracks'),'root-row')},
+ {name:'Seven responsive breakpoints',desc:'Classes change widths at xs, s, m, l, xl, xxl and 3xl; all active fractions are integral spans.',html:row(cell('col-1o1 col-s-1o2 col-m-1o3 col-l-1o4 col-xl-1o6 col-xxl-1o12 col-3xl-1o4','A')+cell('col-1o1 col-s-1o2 col-m-2o3 col-l-3o4 col-xl-5o6 col-xxl-11o12 col-3xl-3o4','B'),'root-row')},
+ {name:'Responsive nested context',desc:'The parent changes from 12 to 10 tracks; the child switches from halves to fifths at l.',html:row(nested('col-1o1 col-l-5o6','Parent',cell('col-1o2 col-l-1o5','A')+cell('col-1o2 col-l-4o5','B'))+cell('col-1o1 col-l-1o6','C'),'root-row')},
+ {name:'Wrapping and unequal heights',desc:'Widths sum to more than twelve; Grid must preserve source-order wrapping and vertical alignment.',html:row(cell('col-2o3','A','tall')+cell('col-1o4','B','short')+cell('col-1o2','C')+cell('col-1o4','D')+cell('col-1o4','E'),'root-row')},
+ {name:'Gutterless',desc:'The reference removes horizontal padding and row margins; nested gutterless rows stay flush.',html:row(nested('col-2o3','8 tracks',cell('col-1o4','2 tracks')+cell('col-3o4','6 tracks'),'gutterless')+cell('col-1o3','4 tracks'),'root-row gutterless')},
+ {name:'Offsets',desc:'A 1/6 offset and a 1/3 offset reserve space in the same line. Candidate consumes extra tracks and adds an inset.',html:row(cell('col-1o3 offset-1o6','A')+cell('col-1o6 offset-1o3','B')+cell('col-1o2','C'),'root-row')},
+ {name:'Automatic distribution',desc:'Flexbox divides the remaining nine tracks into two 37.5% widths. These cannot both be integer track spans.',html:row(cell('col-1o4','Fixed')+cell('col','Automatic')+cell('col','Automatic'),'root-row')},
+ {name:'Responsive automatic override',desc:'A later automatic class follows an earlier fixed width. The original maximum width can remain active.',html:row(cell('col-1o2 col-l','A')+cell('col-1o2 col-l','B'),'root-row')},
+ {name:'Out-of-grid fractions',desc:'Fifths at the root and a denominator of sixteen deliberately do not align with twelve tracks. Rounded spans are not equivalent.',html:row(cell('col-1o5','1/5')+cell('col-4o5','4/5')+cell('col-9o16','9/16')+cell('col-7o16','7/16'),'root-row')},
+ {name:'Multicolumn text',desc:'The cols vocabulary is CSS multicolumn layout, not a subgrid feature; leave it independent.',html:row('<div class="col-1o1"><div class="cols-1 cols-m-2 cols-xl-3"><p class="prose">The fractional grid describes the relationship between content and its container. The multicolumn vocabulary instead divides a continuous flow of text. These are complementary and should remain separate.</p></div></div>','root-row')}
+];
+function parseCase(c,index){
+  const t=document.createElement('template');t.innerHTML=c.html;
+  [...t.content.querySelectorAll('.row,[class|="col"],[class*=" col-"],.col,[class|="cols"],[class*=" cols-"],.cols')].forEach((el,i)=>el.dataset.node=String(i));
+  return '<section class="case" data-case="'+index+'"><div class="container"><div class="ruler" aria-hidden="true">'+Array.from({length:12},(_,i)=>'<span>'+(i+1)+'</span>').join('')+'</div>'+t.innerHTML+'</div></section>';
+}
+const allMarkup=cases.map(parseCase).join('');
+function doc(kind){return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+baseCSS+'</style><style id="engine">'+css[kind]+'</style></head><body>'+allMarkup+'</body></html>'}
+function frameLoad(frame,kind){return new Promise(resolve=>{frame.addEventListener('load',resolve,{once:true});frame.srcdoc=doc(kind)})}
+const frames=[$('frame-a'),$('frame-b')];
+const stages=[$('stage-a'),$('stage-b')];
+let index=0, width=960, ready=false, busy=false, scheduled=false, fallback=false;
+const dark=()=> $('theme').value==='dark'||($('theme').value==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+function bpOf(w){return breaks.filter(x=>x[1]<=w).at(-1)[0]||'xs'}
+function settingsFor(el,w){
+ let fraction=1, shift=0, auto=false;
+ for(const [bp,min] of breaks){
+  if(w<min)continue;
+  const inf=bp?'-'+bp:'';
+  if(el.classList.contains('col'+inf)){auto=true;fraction=1}
+  for(const [n,d] of fractions){
+   if(el.classList.contains('col'+inf+'-'+n+'o'+d)){auto=false;fraction=n/d}
+   if(n!==d&&el.classList.contains('offset'+inf+'-'+n+'o'+d))shift=n/d;
+  }
+ }
+ return {fraction,shift,auto};
+}
+function unsupported(caseIndex,w){
+ const t=document.createElement('template');t.innerHTML=cases[caseIndex].html;
+ const notes=new Set();
+ const whole=v=>Math.abs(v-Math.round(v))<1e-8;
+ function walk(rowEl,tracks){
+  for(const el of rowEl.children){
+   const {fraction,shift,auto}=settingsFor(el,w);
+   const childRow=[...el.children].find(x=>x.classList.contains('row'));
+   const span=tracks*fraction;
+   if(auto)notes.add('automatic columns');
+   if(!whole(span)||!whole(shift*tracks))notes.add('non-integral span or offset');
+   if(span+shift*tracks>tracks+1e-8)notes.add('item plus offset wider than its parent');
+   if(shift&&childRow)notes.add('nested columns with offsets');
+   if(childRow)walk(childRow,span)
+  }
+ }
+ walk(t.content.querySelector('.row'),12);
+ return [...notes];
+}
+function setFrame(frame,kind,idx,w,all=false,theme=dark(),guides=$('rulers').checked){
+ frame.style.width=w+'px';
+ const d=frame.contentDocument;
+ if(d.getElementById('engine').textContent!==css[kind])d.getElementById('engine').textContent=css[kind];
+ d.body.classList.toggle('dark',theme);d.body.classList.toggle('no-rulers',!guides);
+ d.querySelectorAll('.case').forEach((el,i)=>el.hidden=!all&&i!==idx);
+}
+function measure(frame,idx){
+ const el=frame.contentDocument.querySelector('[data-case="'+idx+'"]');
+ const base=el.getBoundingClientRect();
+ return [...el.querySelectorAll('[data-node]')].map(e=>{
+   const r=e.getBoundingClientRect();
+   return {id:e.dataset.node,cls:e.className,values:[r.x-base.x,r.y-base.y,r.width,r.height]};
+ });
+}
+function compare(a,b){
+ return a.map((item,i)=>{const other=b[i];const delta=Math.max(...item.values.map((x,j)=>Math.abs(x-other.values[j])));return {...item,other:other.values,delta}})
+}
+function resizePreviews(){
+ if(!ready)return;
+ frames.forEach((f,i)=>{
+  const stage=stages[i], visible=stage.clientWidth;
+  const scale=Math.min(1,visible/width);
+  const height=Math.ceil(f.contentDocument.querySelector('[data-case="'+index+'"]').getBoundingClientRect().height);
+  f.style.height=height+'px'; f.style.transform='scale('+scale+')';f.style.left=Math.max(0,(visible-width*scale)/2)+'px';
+  stage.style.height=Math.ceil(height*scale)+6+'px';
+  $('scale-'+(i?'b':'a')).textContent=width+' px · '+Math.round(scale*100)+'%';
+ });
+}
+const fmt=val=>val.map(v=>v.toFixed(1)).join(', ');
+function render(){
+ if(!ready)return;
+ const notes=unsupported(index,width);
+ const supported=CSS.supports('grid-template-columns','subgrid');
+ fallback=$('guard').checked&&(notes.length>0||!supported);
+ setFrame(frames[0],'flex',index,width);setFrame(frames[1],fallback?'flex':'grid',index,width);
+ $('grid-heading').textContent=fallback?'deGrid — reference fallback':'deGrid — pure CSS subgrid';
+ $('case-title').textContent=cases[index].name;
+ $('description').textContent=cases[index].desc;
+ $('context').textContent=width+' CSS px · '+bpOf(width)+' · '+(width>=1200?'1176':width>=900?'864':width>=600?'576':width)+' px container';
+ document.documentElement.dataset.theme=$('theme').value;
+ const results=compare(measure(frames[0],index),measure(frames[1],index));
+ const bad=results.filter(r=>r.delta>tol), max=Math.max(0,...results.map(r=>r.delta));
+ const status=$('status');status.classList.toggle('pass',!bad.length&&!fallback);
+ status.replaceChildren();
+ const strong=document.createElement('strong');strong.textContent=fallback?'Reference fallback (not a Grid pass)':bad.length?'Geometry differs':'Geometry matches';status.append(strong,document.createTextNode(fallback?'Unsupported condition: '+(notes.join('; ')||'subgrid unavailable'):bad.length+' of '+results.length+' elements differ · max Δ '+max.toFixed(2)+' px'));
+ $('diagnostic').textContent=(!supported?'This browser does not support subgrid. ':'')+(notes.length?'Preflight: '+notes.join('; ')+'. ':'Preflight: all explicit fractions are compatible with integer parent tracks. ')+(fallback?'The right pane deliberately uses the reference engine.':'The measured result is authoritative.');
+ const tbody=$('metrics');tbody.replaceChildren(...results.map(r=>{const tr=document.createElement('tr');if(r.delta>tol)tr.className='diff';for(const [i,t] of [r.cls,fmt(r.values),fmt(r.other),r.delta.toFixed(2)].entries()){const td=document.createElement('td');td.textContent=t;if(i)td.className='num';tr.append(td)}return tr}));
+ $('markup').textContent=cases[index].html.replace(/></g,'>\n<');
+ $('viewport').value=width;$('width').value=width;$('case').value=index;
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.width===width)));
+ resizePreviews();
+}
+function requestRender(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;render()})}}
+function choose(i,w){index=i;width=Math.min(1920,Math.max(240,Math.round(w)));requestRender()}
+cases.forEach((c,i)=>$('case').add(new Option(c.name,i)));
+for(const [bp,b] of breaks){
+ const w=b||240, btn=document.createElement('button');btn.type='button';btn.dataset.width=w;btn.textContent=(bp||'xs')+' · '+w;btn.title='Set viewport to '+w+' pixels';btn.addEventListener('click',()=>choose(index,w));$('presets').append(btn);
+}
+$('case').addEventListener('change',e=>choose(+e.target.value,width));
+$('viewport').addEventListener('input',e=>choose(index,+e.target.value));
+$('width').addEventListener('change',e=>choose(index,+e.target.value||width));
+for(const id of ['rulers','guard','theme'])$(id).addEventListener('change',requestRender);
+$('stack').addEventListener('change',()=>{$('panels').classList.toggle('stacked',$('stack').checked);requestAnimationFrame(resizePreviews)});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',requestRender);
+new ResizeObserver(resizePreviews).observe($('panels'));
+$('candidate').textContent=gridCore+'\n/* Example generated rules (the demo emits all reduced fractions at all seven breakpoints): */\n'+'.col-1o5 { --fraction: calc(1 / 5); }\n@media (min-width: 900px) {\n  .col-l-5o6 { --fraction: calc(5 / 6); }\n  .offset-l-1o6 { --shift: calc(1 / 6); }\n}';
+async function sweep(){
+ if(busy||!ready)return;busy=true;$('sweep').disabled=true;$('sweep-status').textContent='Measuring…';
+ const hidden=document.createElement('div');hidden.style.cssText='position:fixed;left:-100000px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;visibility:hidden';
+ const pair=['flex','grid'].map(()=>{let f=document.createElement('iframe');f.style.cssText='position:static;height:12000px;transform:none';f.tabIndex=-1;f.setAttribute('aria-hidden','true');hidden.append(f);return f});document.body.append(hidden);
+ try{
+  await Promise.all(pair.map((f,i)=>frameLoad(f,i?'grid':'flex')));
+  const matrix=cases.map(()=>[]);
+  for(let j=0;j<widths.length;j++){
+    const w=widths[j];pair.forEach((f,i)=>setFrame(f,i?'grid':'flex',0,w,true,false,true));
+    for(let k=0;k<cases.length;k++){const rs=compare(measure(pair[0],k),measure(pair[1],k));matrix[k].push(Math.max(0,...rs.map(r=>r.delta)))}
+    $('sweep-status').textContent='Measuring '+(j+1)+' / '+widths.length+' viewport widths…';
+    await new Promise(r=>requestAnimationFrame(r));
+  }
+  const table=$('sweep-table');table.replaceChildren();let th=table.createTHead().insertRow();['Composition',...widths].forEach(v=>{let e=document.createElement('th');e.textContent=v;th.append(e)});
+  const body=table.createTBody();let matches=0;
+  matrix.forEach((line,i)=>{const tr=body.insertRow();tr.insertCell().textContent=cases[i].name;line.forEach((v,j)=>{if(v<=tol)matches++;const b=document.createElement('button');b.textContent=v<=tol?'✓':v.toFixed(1);b.className=v<=tol?'same':'changed';b.title=cases[i].name+', '+widths[j]+' px: maximum difference '+v.toFixed(2)+' px';b.addEventListener('click',()=>{$('guard').checked=false;choose(i,widths[j]);$('case').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})});tr.insertCell().append(b)})});
+  table.hidden=false;$('sweep-status').textContent=matches+' of '+cases.length*widths.length+' case/viewport combinations match within '+tol+' px. Nonmatching cells show the largest difference in CSS pixels.';
+ }catch(e){$('sweep-status').textContent='Sweep could not complete: '+e.message}
+ finally{hidden.remove();busy=false;$('sweep').disabled=false;}
+}
+$('sweep').addEventListener('click',sweep);
+Promise.all(frames.map((f,i)=>frameLoad(f,i?'grid':'flex'))).then(()=>{ready=true;render()});
+</script>
+</body>
+</html>
