@@ -15,14 +15,14 @@ const destination = './css';
 
 function expanded() {
     return gulp.src(entries)
-        .pipe(sass({outputStyle: 'expanded'}))
+        .pipe(sass({style: 'expanded'}))
         .pipe(gulp.dest(destination));
 }
 
 function compressed() {
     // Always compile the original SCSS, never previously compiled CSS.
     return gulp.src(entries)
-        .pipe(sass({outputStyle: 'compressed'}))
+        .pipe(sass({style: 'compressed'}))
         .pipe(rename({suffix: '.min'}))
         .pipe(gulp.dest(destination));
 }

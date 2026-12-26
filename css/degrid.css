@@ -50,7 +50,7 @@
   grid-template-columns: subgrid;
 }
 .row > :where([class|=col], [class*=" col-"], .col):has(> .row) > * {
-  grid-column: 1/-1;
+  grid-column: 1 / -1;
 }
 .row > :where([class|=col], [class*=" col-"], .col):has(> .row) > .row {
   --degrid-tracks: var(--degrid-span);
