@@ -1,0 +1,23 @@
+@use "sass:map";
+@use "variables" as *;
+
+@function breakpoint-min($name, $breakpoints: $breakpoints) {
+  $min: map.get($breakpoints, $name);
+
+  @if $min != 0 {
+    @return $min;
+  }
+
+  @return null;
+}
+
+@function breakpoint-infix($name, $breakpoints: $breakpoints) {
+  $min: breakpoint-min($name, $breakpoints);
+
+  @if $min == null {
+    @return "";
+  }
+
+  @return "-#{$name}";
+}
+

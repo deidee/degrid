@@ -1,0 +1,25 @@
+@use "sass:math";
+@use "variables" as *;
+
+.row {
+  @if $engine == flex {
+    display: flex;
+    flex-wrap: wrap;
+  } @else {
+    // Independent rows start a fresh grid. The direct nested-row rule in
+    // _columns.scss replaces this with the parent column's span.
+    --degrid-tracks: #{$tracks};
+
+    display: grid;
+    grid-template-columns: repeat($tracks, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  margin-right: math.div($gutter, -2);
+  margin-left: math.div($gutter, -2);
+
+  &.gutterless {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}

@@ -1,0 +1,161 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+@use "functions" as *;
+@use "mixins" as *;
+@use "variables" as *;
+
+@if $engine != grid and $engine != flex {
+  @error "deGrid: $engine must be grid or flex.";
+}
+
+@if $tracks < 1 or $tracks != math.floor($tracks) {
+  @error "deGrid: $tracks must be a positive integer.";
+}
+
+@if $columns < 1 or $columns != math.floor($columns) or
+    $multicolumns < 1 or $multicolumns != math.floor($multicolumns) {
+  @error "deGrid: $columns and $multicolumns must be positive integers.";
+}
+
+// Retain the deFlex box model, including half-gutter padding.
+%col {
+  list-style: none;
+  margin-left: 0;
+  margin-right: 0;
+  min-height: 1px;
+  padding-right: math.div($gutter, 2);
+  padding-left: math.div($gutter, 2);
+  position: relative;
+  width: 100%;
+}
+
+%cols {
+  gap: $gutter;
+}
+
+[class|="col"],
+[class*=" col-"] {
+  @extend %col;
+}
+
+[class|="cols"],
+[class*=" cols-"] {
+  @extend %cols;
+}
+
+.col {
+  @extend %col;
+
+  @if $engine == flex {
+    flex: 1 0 0%;
+  }
+}
+
+.cols {
+  @extend %cols;
+  columns: auto;
+}
+
+.gutterless {
+  [class|="col"],
+  [class*=" col-"] {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  [class|="cols"],
+  [class*=" cols-"] {
+    gap: 0;
+  }
+}
+
+// Grid-specific sizing precedes the responsive fraction rules.
+// The :where() selector deliberately has zero specificity, leaving .row
+// and the subsequent .col-* classes at the same specificity.
+@if $engine == grid {
+  .row > :where([class|="col"], [class*=" col-"], .col) {
+    --degrid-fraction: 1;
+    --degrid-shift: 0;
+    --degrid-span: calc(var(--degrid-tracks) * var(--degrid-fraction));
+    --degrid-offset-span: calc(var(--degrid-tracks) * var(--degrid-shift));
+
+    grid-column: span calc(var(--degrid-span) + var(--degrid-offset-span));
+    // Reserve the offset's tracks and inset the column within its grid area.
+    margin-left: calc(100% * var(--degrid-shift) / (var(--degrid-fraction) + var(--degrid-shift)));
+    width: auto;
+    min-width: 0;
+
+    // Only columns hosting nested rows become subgrid containers.
+    &:has(> .row) {
+      display: grid;
+      grid-template-columns: subgrid;
+
+      > * {
+        grid-column: 1 / -1;
+      }
+
+      > .row {
+        --degrid-tracks: var(--degrid-span);
+        grid-template-columns: subgrid;
+      }
+    }
+  }
+}
+
+@each $breakpoint in map.keys($breakpoints) {
+  $used: 0%;
+
+  @include media-breakpoint-up($breakpoint, $breakpoints) {
+    $infix: breakpoint-infix($breakpoint, $breakpoints);
+
+    .col#{$infix} {
+      @if $engine == flex {
+        flex: 1 0 0%;
+      } @else {
+        // Grid's conservative approximation of automatic columns.
+        // Multiple automatic siblings require the Flexbox engine.
+        --degrid-fraction: 1;
+      }
+    }
+
+    @for $d from 1 through math.max($columns, $multicolumns) {
+      @if $d <= $columns {
+        @for $n from 1 through $d {
+          $p: math.percentage(math.div($n, $d));
+
+          // Emit only reduced fractions, as in deFlex.
+          @if list.index($used, $p) == null {
+            $used: list.append($used, $p);
+
+            .col#{$infix}-#{$n}o#{$d} {
+              @if $engine == flex {
+                flex: 0 0 $p;
+                max-width: $p;
+              } @else {
+                --degrid-fraction: calc(#{$n} / #{$d});
+              }
+            }
+
+            @if $enable-offsets and $p != 100% {
+              .offset#{$infix}-#{$n}o#{$d} {
+                @if $engine == flex {
+                  margin-left: $p;
+                } @else {
+                  --degrid-shift: calc(#{$n} / #{$d});
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // CSS multicolumn layout is independent of Grid's track count.
+      @if $d <= $multicolumns {
+        .cols#{$infix}-#{$d} {
+          columns: $d;
+        }
+      }
+    }
+  }
+}

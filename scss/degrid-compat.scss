@@ -1,0 +1,4 @@
+// Exact legacy Flexbox sizing, including arbitrary and automatic widths.
+@forward "degrid" with (
+  $engine: flex !default
+);

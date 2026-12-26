@@ -1,6 +1,6 @@
 {
-  "name": "degrid",
-  "version": "1.5.1",
+  "name": "@deidee/degrid",
+  "version": "2.0",
   "description": "Het stramien van deidee.",
   "main": "index.js",
   "scripts": {

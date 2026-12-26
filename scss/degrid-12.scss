@@ -1,0 +1,6 @@
+// Optional reduced vocabulary. Keep multicolumn classes 1–16.
+@forward "degrid" with (
+  $engine: grid !default,
+  $columns: 12 !default,
+  $multicolumns: 16 !default
+);

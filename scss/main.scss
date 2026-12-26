@@ -1,5 +1,2 @@
-
-@import "variables";
-
-@import "column";
-@import "grid";
+// Preserve the entry point of the original deGrid repository.
+@forward "degrid";
