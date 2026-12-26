@@ -23,3 +23,25 @@
     margin-right: 0;
   }
 }
+
+
+// Automatic distribution of columns.
+
+@if $engine == grid {
+
+  .row:has(> .col):not(:has(
+    > :not(.col),
+    > [class*="col-"],
+    > [class*="offset-"],
+    > .col > .row
+  )) {
+
+    @for $n from 2 through 4 {
+      &:has(> :nth-child(#{$n}):last-child) {
+        > .col {
+          --degrid-fraction: #{math.div(1, $n)};
+        }
+      }
+    }
+  }
+}

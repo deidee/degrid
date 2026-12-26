@@ -3976,3 +3976,22 @@
   margin-left: 0;
   margin-right: 0;
 }
+
+.row:has(> .col):not(:has(> :not(.col),
+> [class*=col-],
+> [class*=offset-],
+> .col > .row)):has(> :nth-child(2):last-child) > .col {
+  --degrid-fraction: 0.5;
+}
+.row:has(> .col):not(:has(> :not(.col),
+> [class*=col-],
+> [class*=offset-],
+> .col > .row)):has(> :nth-child(3):last-child) > .col {
+  --degrid-fraction: 0.3333333333;
+}
+.row:has(> .col):not(:has(> :not(.col),
+> [class*=col-],
+> [class*=offset-],
+> .col > .row)):has(> :nth-child(4):last-child) > .col {
+  --degrid-fraction: 0.25;
+}
