@@ -38,7 +38,7 @@ $enable-orders: true !default;
 $engine: grid !default;
 
 // Number of shared tracks in the Grid engine (independent of the legacy denominators).
-$tracks: 12 !default;
+$tracks: 48 !default;
 
 // CSS multicolumn layout is independent of Grid tracks and fractional widths.
 $multicolumns: $columns !default;
