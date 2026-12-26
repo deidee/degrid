@@ -9,8 +9,14 @@
   $debug-column-color: color.change(red, $alpha: .125);
   $debug-column-color-2: color.change(blue, $alpha: .125);
   $half-gutter: math.div($gutter, 2);
-  $grid-columns-mobile: if($engine == grid, $tracks, 4);
-  $grid-columns-desktop: if($engine == grid, $tracks, $grid-columns);
+
+  $grid-columns-mobile: 4;
+  $grid-columns-desktop: $grid-columns;
+
+  @if $engine == grid {
+    $grid-columns-mobile: $tracks;
+    $grid-columns-desktop: $tracks;
+  }
 
   body {
     &::after {
